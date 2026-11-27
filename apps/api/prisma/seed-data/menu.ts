@@ -1,0 +1,252 @@
+import { images } from "./images.js";
+import type { MenuCategory, MenuItem } from "@nha-hang-668/shared";
+
+/** ⚠️ Dữ liệu mẫu — cập nhật giá & món theo thực đơn thật. */
+export const menuCategories: MenuCategory[] = [
+  {
+    id: "lau",
+    name: "Lẩu đặc sản",
+    description: "Nồi lẩu gạch tôm sông — linh hồn của 668.",
+  },
+  {
+    id: "tom-song",
+    name: "Tôm sông",
+    description: "Tôm sông tươi rói, chế biến theo yêu cầu.",
+  },
+  {
+    id: "khai-vi",
+    name: "Khai vị & món nhậu",
+    description: "Đưa cay, mở vị cho cuộc vui.",
+  },
+  {
+    id: "nuong",
+    name: "Nướng than hoa",
+    description: "Thơm khói than, ướp mắm gạch tôm bí truyền.",
+  },
+  {
+    id: "nhung-lau",
+    name: "Đồ nhúng thêm",
+    description: "Gọi thêm cho nồi lẩu thêm đầy đặn.",
+  },
+  {
+    id: "do-uong",
+    name: "Đồ uống",
+    description: "Bia lạnh, rượu quê và cocktail thủ công.",
+  },
+];
+
+export const menuItems: MenuItem[] = [
+  /* ------------------------------ Lẩu ------------------------------ */
+  {
+    id: "lau-gach-tom-song-668",
+    categoryId: "lau",
+    name: "Lẩu Gạch Tôm Sông 668",
+    description:
+      "Nước dùng ninh xương 12 giờ, gạch tôm phi hành vàng óng, tôm sông nguyên con, đậu phụ chiên, chuối xanh, bỏng chưng và rau đồng.",
+    price: 468000,
+    unit: "nồi 2–3 người",
+    image: { src: images.heroHotpot, alt: "Nồi lẩu gạch tôm sông nước dùng vàng cam" },
+    tags: ["signature", "best-seller"],
+    featured: true,
+  },
+  {
+    id: "lau-gach-tom-hoang-gia",
+    categoryId: "lau",
+    name: "Lẩu Gạch Tôm Hoàng Gia",
+    description:
+      "Phiên bản thượng hạng: tôm càng xanh, ốc nhồi, bắp bò Mỹ, chả cá Lã Vọng và gạch tôm gấp đôi.",
+    price: 868000,
+    unit: "nồi 4–5 người",
+    image: { src: images.hotpotPan, alt: "Nồi lẩu hoàng gia đầy đặn topping" },
+    tags: ["signature", "for-group"],
+    featured: true,
+  },
+  {
+    id: "lau-tom-song-chua-cay",
+    categoryId: "lau",
+    name: "Lẩu Tôm Sông Chua Cay",
+    description: "Nước lẩu sả ớt, me chua thanh, tôm sông, nấm kim châm và rau muống chẻ.",
+    price: 398000,
+    unit: "nồi 2–3 người",
+    image: { src: images.shrimpCurry, alt: "Lẩu tôm chua cay đỏ au" },
+    tags: ["spicy"],
+  },
+  {
+    id: "lau-rieu-cua-gach-tom",
+    categoryId: "lau",
+    name: "Lẩu Riêu Cua Gạch Tôm",
+    description: "Riêu cua đồng giã tay hoà quyện gạch tôm sông, sườn sụn, giò tai, đậu rán.",
+    price: 428000,
+    unit: "nồi 2–3 người",
+    image: { src: images.noodleBowl, alt: "Lẩu riêu cua gạch tôm" },
+    tags: ["new"],
+  },
+
+  /* ---------------------------- Tôm sông ---------------------------- */
+  {
+    id: "tom-song-rang-muoi",
+    categoryId: "tom-song",
+    name: "Tôm Sông Rang Muối Hồng Kông",
+    description: "Tôm sông chiên giòn vỏ, đảo muối tỏi ớt, lá chanh thơm lừng.",
+    price: 268000,
+    unit: "đĩa 500g",
+    image: { src: images.shrimpPan, alt: "Tôm sông rang muối vàng giòn" },
+    tags: ["best-seller"],
+    featured: true,
+  },
+  {
+    id: "tom-song-hap-bia",
+    categoryId: "tom-song",
+    name: "Tôm Sông Hấp Bia Sả",
+    description: "Giữ trọn vị ngọt tự nhiên, chấm muối tiêu chanh và mắm gừng.",
+    price: 248000,
+    unit: "đĩa 500g",
+    image: { src: images.seafoodPlatter, alt: "Tôm sông hấp bia sả" },
+  },
+  {
+    id: "tom-song-sot-gach",
+    categoryId: "tom-song",
+    name: "Tôm Sông Sốt Gạch Son",
+    description: "Sốt gạch tôm sánh mịn, béo ngậy, ăn kèm bánh mì nướng bơ tỏi.",
+    price: 298000,
+    unit: "đĩa 500g",
+    image: { src: images.roeSauce, alt: "Tôm sốt gạch son màu cam" },
+    tags: ["signature"],
+    featured: true,
+  },
+  {
+    id: "chao-tom-song",
+    categoryId: "tom-song",
+    name: "Cháo Tôm Sông Gạch Vàng",
+    description: "Cháo nấu từ nước luộc tôm, gạch tôm phi và hành lá — món kết bữa hoàn hảo.",
+    price: 89000,
+    unit: "bát",
+    image: { src: images.shrimpBowl, alt: "Bát cháo tôm" },
+  },
+
+  /* ----------------------------- Khai vị ----------------------------- */
+  {
+    id: "nom-hoa-chuoi-tom",
+    categoryId: "khai-vi",
+    name: "Nộm Hoa Chuối Tôm Sông",
+    description: "Hoa chuối giòn, tôm sông bóc nõn, lạc rang, rau thơm, nước trộn chua ngọt.",
+    price: 129000,
+    unit: "đĩa",
+    image: { src: images.vietSpread, alt: "Nộm hoa chuối tôm" },
+  },
+  {
+    id: "cha-tom-cuon-la-lot",
+    categoryId: "khai-vi",
+    name: "Chả Tôm Cuốn Lá Lốt",
+    description: "Tôm giã tay quyện mỡ phần, cuốn lá lốt chiên giòn.",
+    price: 139000,
+    unit: "đĩa 10 cuốn",
+    image: { src: images.dumplings, alt: "Chả tôm cuốn lá lốt" },
+    tags: ["best-seller"],
+    featured: true,
+  },
+  {
+    id: "banh-tom-ho-tay",
+    categoryId: "khai-vi",
+    name: "Bánh Tôm Hồ Tây",
+    description: "Bánh tôm khoai lang chiên vàng, ăn kèm rau sống và nước chấm chua ngọt.",
+    price: 119000,
+    unit: "đĩa 6 chiếc",
+    image: { src: images.dimSum, alt: "Bánh tôm chiên" },
+  },
+
+  /* ------------------------------ Nướng ------------------------------ */
+  {
+    id: "tom-cang-nuong",
+    categoryId: "nuong",
+    name: "Tôm Càng Xanh Nướng Mỡ Hành",
+    description: "Tôm càng xanh bổ đôi, phết mỡ hành, nướng than hoa.",
+    price: 389000,
+    unit: "đĩa 4 con",
+    image: { src: images.seafoodPlatter, alt: "Tôm càng nướng mỡ hành" },
+    tags: ["for-group"],
+  },
+  {
+    id: "xien-nuong-668",
+    categoryId: "nuong",
+    name: "Xiên Nướng Thập Cẩm 668",
+    description: "Ba chỉ, bò cuộn nấm, tôm sông, ướp mắm gạch tôm bí truyền.",
+    price: 199000,
+    unit: "đĩa 8 xiên",
+    image: { src: images.grilledSkewers, alt: "Xiên nướng thập cẩm" },
+    featured: true,
+  },
+  {
+    id: "suon-nuong-mat-ong",
+    categoryId: "nuong",
+    name: "Sườn Sụn Nướng Mật Ong",
+    description: "Sườn sụn ướp mật ong rừng, nướng chín tới, giòn sần sật.",
+    price: 179000,
+    unit: "đĩa",
+    image: { src: images.ribs, alt: "Sườn nướng mật ong" },
+  },
+
+  /* ---------------------------- Đồ nhúng ---------------------------- */
+  {
+    id: "them-tom-song",
+    categoryId: "nhung-lau",
+    name: "Tôm sông tươi",
+    description: "Thêm tôm sông nguyên con cho nồi lẩu.",
+    price: 159000,
+    unit: "300g",
+  },
+  {
+    id: "them-bap-bo",
+    categoryId: "nhung-lau",
+    name: "Bắp bò Mỹ thái mỏng",
+    description: "Bắp bò hoa mềm, thái tay.",
+    price: 149000,
+    unit: "đĩa 200g",
+  },
+  {
+    id: "them-rau-dong",
+    categoryId: "nhung-lau",
+    name: "Rau đồng theo mùa",
+    description: "Rau rút, cải cúc, hoa chuối, rau muống.",
+    price: 49000,
+    unit: "rổ",
+  },
+  {
+    id: "them-bun-dau",
+    categoryId: "nhung-lau",
+    name: "Bún tươi & đậu phụ rán",
+    description: "Bún lá, đậu phụ làng Mơ rán giòn.",
+    price: 39000,
+    unit: "phần",
+  },
+
+  /* ----------------------------- Đồ uống ----------------------------- */
+  {
+    id: "bia-tuoi-668",
+    categoryId: "do-uong",
+    name: "Bia tươi 668",
+    description: "Bia tươi ủ lạnh, rót chuẩn bọt.",
+    price: 35000,
+    unit: "cốc 500ml",
+    image: { src: images.beer, alt: "Cốc bia tươi" },
+  },
+  {
+    id: "ruou-man-hao",
+    categoryId: "do-uong",
+    name: "Rượu mơ Yên Tử ngâm 6 tháng",
+    description: "Ngọt dịu, thơm mơ chín — hợp vị lẩu.",
+    price: 168000,
+    unit: "bình 500ml",
+    image: { src: images.cocktailDark, alt: "Ly rượu mơ" },
+  },
+  {
+    id: "cocktail-sen-tay",
+    categoryId: "do-uong",
+    name: "Cocktail Sen Tây Hồ",
+    description: "Gin, trà sen, chanh leo và mật ong rừng.",
+    price: 119000,
+    unit: "ly",
+    image: { src: images.cocktails, alt: "Cocktail nhiều màu" },
+    tags: ["new"],
+  },
+];

@@ -1,0 +1,48 @@
+{
+  "name": "@nha-hang-668/api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REST API Nhà Hàng 668 — Hono + Prisma trên Cloudflare Workers (D1 + R2)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 4000",
+    "build": "wrangler deploy --dry-run --outdir dist/worker",
+    "deploy": "npm run db:migrate:remote && wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev && node scripts/sync-d1-migrations.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:seed:sql": "tsx scripts/build-seed-sql.ts",
+    "db:seed": "npm run db:seed:sql && wrangler d1 execute DB --local --file dist/seed.sql",
+    "db:seed:remote": "npm run db:seed:sql && wrangler d1 execute DB --remote --file dist/seed.sql",
+    "db:setup": "npm run db:generate && npm run db:migrate:local && npm run db:seed"
+  },
+  "dependencies": {
+    "@nha-hang-668/shared": "*",
+    "@prisma/adapter-d1": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261127.1",
+    "@eslint/js": "^9.39.1",
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.6",
+    "better-sqlite3": "^12.11.1",
+    "dotenv": "^17.2.3",
+    "eslint": "^9.39.5",
+    "prisma": "7.10.1",
+    "tsx": "^4.20.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.47.0",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.2",
+    "wrangler": "^4.168.0"
+  }
+}

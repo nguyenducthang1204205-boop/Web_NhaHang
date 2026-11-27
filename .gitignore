@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+.open-next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Cloudflare / Wrangler — trạng thái cục bộ (D1, R2 khi chạy máy dev)
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# prisma — client sinh tự động & database cục bộ (chỉ dùng để tạo migration)
+apps/api/src/generated/
+apps/api/prisma/*.db
+apps/api/prisma/*.db-journal
+apps/api/prisma/*.db-wal
+apps/api/prisma/*.db-shm
+
+# env (chỉ commit file .env.example)
+.env
+.env*.local
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+
+# Ảnh tải lên (bản cũ lưu trên đĩa — nay lưu trên Cloudflare R2)
+apps/api/uploads/

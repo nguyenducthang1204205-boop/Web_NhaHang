@@ -1,0 +1,193 @@
+// Prisma schema — Nhà Hàng 668
+// Tài liệu: https://www.prisma.io/docs/orm/prisma-schema
+//
+// Ghi chú: SQLite không hỗ trợ kiểu mảng, nên các danh sách (tags, amenities, body…)
+// được lưu dạng chuỗi JSON và chuyển đổi trong lớp mapper của từng module.
+
+// Client chạy trên Cloudflare Workers (D1). `small` = bản query compiler WASM nhỏ (~1,6MB)
+// để Worker không vượt giới hạn dung lượng.
+generator client {
+  provider      = "prisma-client"
+  output        = "../src/generated/prisma"
+  runtime       = "cloudflare"
+  compilerBuild = "small"
+}
+
+// Client cho Node.js — chỉ dùng trong test e2e (SQLite file qua better-sqlite3), không deploy.
+generator nodeClient {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-node"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// ---------------------------------------------------------------- Thực đơn
+model MenuCategory {
+  id          String     @id
+  name        String
+  description String
+  sortOrder   Int        @default(0)
+  items       MenuItem[]
+}
+
+model MenuItem {
+  id          String       @id
+  categoryId  String
+  category    MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        String
+  description String
+  price       Int
+  unit        String
+  imageUrl    String?
+  imageAlt    String?
+  /// JSON: MenuTag[]
+  tags        String       @default("[]")
+  featured    Boolean      @default(false)
+  available   Boolean      @default(true)
+  sortOrder   Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([categoryId, sortOrder])
+}
+
+/// ---------------------------------------------------------------- Cơ sở
+model Branch {
+  id           String        @id
+  name         String
+  address      String
+  district     String
+  city         String
+  phone        String
+  openingHours String
+  capacity     Int
+  /// JSON: BranchAmenity[]
+  amenities    String        @default("[]")
+  imageUrl     String
+  imageAlt     String
+  mapUrl       String?
+  /// Toạ độ ghim Google Maps (nhập ở trang quản trị)
+  latitude     Float?
+  longitude    Float?
+  /// open | coming-soon
+  status       String        @default("open")
+  /// false = ẩn khỏi website (giữ lại lịch sử đặt bàn)
+  published    Boolean       @default(true)
+  sortOrder    Int           @default(0)
+  reservations Reservation[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+/// ---------------------------------------------------------------- Ưu đãi
+model Promotion {
+  slug        String    @id
+  title       String
+  excerpt     String
+  /// JSON: string[] (mỗi phần tử một đoạn văn)
+  body        String
+  imageUrl    String
+  imageAlt    String
+  publishedAt DateTime
+  validUntil  DateTime?
+  badge       String?
+  /// JSON: string[]
+  terms       String    @default("[]")
+  published   Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([published, publishedAt])
+}
+
+/// ---------------------------------------------------------------- Cài đặt chung
+/// Bản ghi duy nhất (id = 1): hotline, email, mạng xã hội, giờ mở cửa.
+model SiteSetting {
+  id           Int      @id @default(1)
+  hotline      String
+  email        String
+  zalo         String   @default("")
+  facebook     String   @default("")
+  instagram    String   @default("")
+  tiktok       String   @default("")
+  youtube      String   @default("")
+  openingHours String
+  updatedAt    DateTime @updatedAt
+}
+
+/// Ảnh quản trị viên thay cho các vị trí cố định trên giao diện (key xem @nha-hang-668/shared
+/// siteImageSlots). Vị trí không có dòng ở đây → website dùng ảnh mẫu.
+model SiteImage {
+  key       String   @id
+  url       String
+  alt       String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+/// ---------------------------------------------------------------- Nội dung
+model Testimonial {
+  id        String @id
+  author    String
+  role      String
+  quote     String
+  rating    Int
+  sortOrder Int    @default(0)
+}
+
+model StorySection {
+  id         String  @id
+  title      String
+  /// JSON: string[]
+  paragraphs String
+  imageUrl   String?
+  imageAlt   String?
+  pullQuote  String?
+  sortOrder  Int     @default(0)
+}
+
+model Faq {
+  id        Int    @id @default(autoincrement())
+  question  String
+  answer    String
+  sortOrder Int    @default(0)
+}
+
+/// ---------------------------------------------------------------- Giao dịch
+model Reservation {
+  id        String   @id @default(cuid())
+  /// Mã hiển thị cho khách, ví dụ "668-K7Q2XB"
+  code      String   @unique
+  branchId  String
+  branch    Branch   @relation(fields: [branchId], references: [id])
+  guests    Int
+  /// YYYY-MM-DD (giờ Việt Nam)
+  date      String
+  /// HH:mm
+  time      String
+  name      String
+  phone     String
+  promotion String   @default("")
+  note      String   @default("")
+  /// pending | confirmed | cancelled | completed
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([branchId, date])
+  @@index([status, createdAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String   @default("")
+  topic     String
+  message   String
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([handled, createdAt])
+}

@@ -1,0 +1,14 @@
+# Biến môi trường cho `npm run dev` (wrangler dev) ở máy dev.
+# Sao chép thành .dev.vars (đã nằm trong .gitignore). Trên Cloudflare: đặt ở dashboard
+# Worker → Settings → Variables and Secrets.
+
+# Origin được phép gọi API từ trình duyệt (CORS), phân tách bằng dấu phẩy.
+WEB_ORIGIN=http://localhost:3000
+
+# Khoá cho các endpoint quản trị (header: x-api-key). Tối thiểu 24 ký tự.
+# Để trống = tắt toàn bộ endpoint quản trị. PHẢI TRÙNG ADMIN_API_KEY của apps/web.
+ADMIN_API_KEY=
+
+# (Tuỳ chọn) Webhook nhận thông báo khi có đơn đặt bàn / liên hệ mới
+# (Google Apps Script, Zapier, n8n, Slack, Lark…)
+NOTIFY_WEBHOOK_URL=

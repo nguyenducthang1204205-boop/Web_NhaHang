@@ -1,0 +1,34 @@
+// Cấu hình Cloudflare Worker cho website Next.js (qua @opennextjs/cloudflare).
+// Secrets ADMIN_PASSWORD, ADMIN_API_KEY: đặt trong dashboard (Worker → Settings → Variables and Secrets)
+// hoặc `npx wrangler secret put ADMIN_PASSWORD`. Biến NEXT_PUBLIC_* phải đặt ở "Build variables"
+// (chúng được gắn cứng vào code lúc build) — xem README.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // PHẢI TRÙNG tên Worker tạo trên dashboard Cloudflare.
+  "name": "nha-hang-668-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  // global_fetch_strictly_public: cho phép web gọi Worker API qua URL công khai *.workers.dev
+  // (mặc định Cloudflare chặn Worker gọi Worker khác cùng tài khoản theo cách này).
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "keep_vars": true,
+
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+
+  // Tối ưu ảnh cho next/image (resize, AVIF/WebP). Gói miễn phí: 5.000 ảnh/tháng.
+  "images": { "binding": "IMAGES" },
+
+  // Chống dò mật khẩu trang quản trị: tối đa 5 lần đăng nhập / phút / IP.
+  "ratelimits": [
+    {
+      "name": "LOGIN_LIMITER",
+      "namespace_id": "6683",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
+
+  "observability": { "enabled": true },
+}

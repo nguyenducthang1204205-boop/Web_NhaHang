@@ -1,0 +1,54 @@
+// Cấu hình Cloudflare Worker cho REST API — tài liệu: https://developers.cloudflare.com/workers/wrangler/configuration/
+// Biến bí mật (ADMIN_API_KEY, NOTIFY_WEBHOOK_URL) KHÔNG ghi ở đây: đặt trong dashboard
+// (Worker → Settings → Variables and Secrets) hoặc `npx wrangler secret put ADMIN_API_KEY`.
+// Máy dev: dùng file .dev.vars (xem .dev.vars.example).
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // PHẢI TRÙNG tên Worker tạo trên dashboard Cloudflare (Workers Builds kiểm tra điều này).
+  "name": "nha-hang-668-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Giữ nguyên biến/secret đặt trên dashboard khi deploy (không bị file này ghi đè/xoá).
+  "keep_vars": true,
+  "vars": {
+    // Domain website được phép gọi API từ trình duyệt (CORS) — phân tách bằng dấu phẩy.
+    // ĐỔI thành domain thật của web, ví dụ: https://nha-hang-668-web.<tai-khoan>.workers.dev
+    "WEB_ORIGIN": "https://nha-hang-668-web.nguyenducthang1204205.workers.dev",
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nha-hang-668",
+      // ĐIỀN ID sau khi chạy: npx wrangler d1 create nha-hang-668
+      "database_id": "ae465978-5f36-4767-b691-35e0056b96f3",
+      "migrations_dir": "migrations",
+    },
+  ],
+
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      // Tạo trước: npx wrangler r2 bucket create nha-hang-668-uploads
+      "bucket_name": "nha-hang-668-uploads",
+    },
+  ],
+
+  // Chống spam form (đếm theo IP). namespace_id: số nguyên tuỳ chọn, duy nhất trong tài khoản.
+  "ratelimits": [
+    {
+      "name": "RESERVATION_LIMITER",
+      "namespace_id": "6681",
+      "simple": { "limit": 5, "period": 60 },
+    },
+    {
+      "name": "CONTACT_LIMITER",
+      "namespace_id": "6682",
+      "simple": { "limit": 3, "period": 60 },
+    },
+  ],
+
+  "observability": { "enabled": true },
+}

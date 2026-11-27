@@ -1,0 +1,30 @@
+{
+  "name": "@nha-hang-668/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hợp đồng dữ liệu dùng chung giữa web và api: schema Zod, kiểu domain, quy tắc nghiệp vụ",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.2"
+  }
+}

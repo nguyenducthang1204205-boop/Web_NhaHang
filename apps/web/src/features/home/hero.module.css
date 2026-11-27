@@ -1,0 +1,488 @@
+/* ==========================================================================
+   Hero collage "Phố Lẩu Hoài Cổ" — chuyển động & vị trí các lớp cắt dán.
+   Mỗi lớp đặt vị trí bằng biến: --x/--y/--w (máy tính), --mx/--my/--mw (điện thoại).
+   Lớp không có toạ độ điện thoại sẽ ẩn trên điện thoại (.desktopOnly).
+   Cỡ chữ dùng đơn vị cqw (theo bề rộng khung hero) để co giãn cùng hình.
+   ========================================================================== */
+
+/* Nền cam trải hết bề ngang; khung collage (.stage) nằm giữa. */
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 55%, #f07a48 0%, #e8551e 50%, #d24a17 100%);
+}
+
+/* Khung collage: giữ tỉ lệ thiết kế và luôn VỪA một màn hình (trừ header) —
+   màn hình rộng mà thấp thì khung hẹp lại thay vì đẩy chi tiết phía dưới ra khỏi tầm nhìn. */
+.stage {
+  position: relative;
+  z-index: 1;
+  margin-inline: auto;
+  width: 100%;
+  aspect-ratio: 390 / 640;
+  container-type: inline-size;
+}
+@media (width >= 48rem) {
+  .stage {
+    aspect-ratio: 1440 / 800;
+    width: min(100%, calc((100svh - 4.5rem) * 1.8));
+  }
+}
+@media (width >= 64rem) {
+  .stage {
+    width: min(100%, calc((100svh - 5.5rem) * 1.8));
+  }
+}
+
+.lights {
+  position: absolute;
+  inset-inline: 0;
+  top: 4.5rem;
+  z-index: 0;
+  height: clamp(2.5rem, 8vw, 7rem);
+  pointer-events: none;
+}
+@media (width >= 64rem) {
+  .lights {
+    top: 5.5rem;
+  }
+}
+.riverBand {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 0;
+  height: clamp(2.5rem, 7vw, 6.5rem);
+  overflow: hidden;
+}
+
+.dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background-image: radial-gradient(#1a1410 1px, transparent 1.4px);
+  background-size: 7px 7px;
+}
+.paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.25;
+  mix-blend-mode: multiply;
+  background:
+    repeating-linear-gradient(97deg, rgb(26 20 16 / 0.05) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(7deg, rgb(26 20 16 / 0.06) 0 1px, transparent 1px 13px);
+}
+
+.layer {
+  position: absolute;
+  left: var(--mx, var(--x));
+  top: var(--my, var(--y));
+  width: var(--mw, var(--w));
+  /* Parallax theo chuột: --px/--py do HeroParallax ghi, --depth do từng lớp khai báo.
+     Dùng thuộc tính `translate` riêng để cộng dồn với các animation `transform` (nảy, lắc, xoay). */
+  translate: calc(var(--px, 0) * var(--depth, 0) * -0.45cqw)
+    calc(var(--py, 0) * var(--depth, 0) * -0.35cqw);
+  transition: translate 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.desktopOnly {
+  display: none;
+}
+@media (width >= 48rem) {
+  .layer {
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+  }
+  .desktopOnly {
+    display: block;
+  }
+}
+
+/* ------------------------------ Chuyển động ------------------------------ */
+.pop {
+  animation: pop 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.spin {
+  animation: spin 80s linear infinite;
+}
+.fly {
+  position: absolute;
+  animation: fly 30s linear infinite;
+}
+.flap {
+  transform-origin: 60px 32px;
+  animation: flap 0.9s ease-in-out infinite;
+}
+.shake {
+  transform-origin: 50% 100%;
+  animation: shake 5s ease-in-out infinite;
+}
+.wave {
+  transform-origin: 0 100%;
+  animation: wave 3.2s ease-in-out infinite;
+}
+.steam {
+  width: 16%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 244 228 / 0.9), transparent);
+  filter: blur(5px);
+  animation: steam 4s ease-in-out infinite;
+}
+.jump {
+  animation: jump 6s ease-in-out 2s infinite;
+}
+.channel {
+  animation: channel 8s steps(1) infinite;
+}
+.static {
+  opacity: 0;
+  background: repeating-radial-gradient(circle at 30% 40%, #888 0 1px, #222 1px 3px);
+  animation: static 8s linear infinite;
+}
+.flicker {
+  animation: flicker 5s linear infinite;
+}
+.bob {
+  animation: bob 5s ease-in-out infinite;
+}
+.river {
+  animation: river 14s linear infinite;
+}
+.fan {
+  transform-origin: 60px 58px;
+  animation: spin 0.9s linear infinite;
+}
+.cheersL {
+  transform-origin: 70px 130px;
+  animation: cheersL 3s ease-in-out infinite;
+}
+.cheersR {
+  transform-origin: 90px 130px;
+  animation: cheersR 3s ease-in-out infinite;
+}
+.bubble {
+  animation: rise 1.6s ease-in infinite;
+}
+.bulb {
+  position: absolute;
+  width: 1.1%;
+  aspect-ratio: 3 / 4;
+  border: 2px solid #1a1410;
+  border-radius: 50% 50% 45% 45%;
+  animation: glow 1.8s ease-in-out infinite;
+}
+@media (width < 48rem) {
+  .bulb {
+    width: 2.6%;
+  }
+}
+.type {
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 3px solid currentColor;
+  animation:
+    type 1.6s steps(var(--n)) var(--d) forwards,
+    caret 0.8s step-end infinite;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.8) rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fly {
+  0% {
+    transform: translate(-30cqw, 0);
+  }
+  50% {
+    transform: translate(45cqw, -3cqw);
+  }
+  100% {
+    transform: translate(120cqw, 1cqw);
+  }
+}
+@keyframes flap {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(-0.4);
+  }
+}
+@keyframes shake {
+  0%,
+  86%,
+  100% {
+    transform: rotate(0);
+  }
+  88% {
+    transform: rotate(-4deg);
+  }
+  90% {
+    transform: rotate(4deg);
+  }
+  92% {
+    transform: rotate(-3deg);
+  }
+  94% {
+    transform: rotate(3deg);
+  }
+  96% {
+    transform: rotate(0);
+  }
+}
+@keyframes wave {
+  0%,
+  100% {
+    transform: skewY(0) rotate(-6deg);
+  }
+  50% {
+    transform: skewY(-4deg) rotate(-4deg);
+  }
+}
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+  }
+  35% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-70px) scale(1.25);
+  }
+}
+@keyframes jump {
+  0% {
+    opacity: 0;
+    transform: translate(0, 40%) rotate(-40deg);
+  }
+  5% {
+    opacity: 1;
+  }
+  22% {
+    transform: translate(110%, -230%) rotate(40deg);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(220%, 40%) rotate(140deg);
+  }
+  44%,
+  100% {
+    opacity: 0;
+    transform: translate(220%, 40%) rotate(140deg);
+  }
+}
+@keyframes channel {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes static {
+  0%,
+  44%,
+  51%,
+  94%,
+  100% {
+    opacity: 0;
+  }
+  46%,
+  96% {
+    opacity: 0.85;
+  }
+}
+@keyframes flicker {
+  0%,
+  90%,
+  92%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  91% {
+    opacity: 0.45;
+  }
+  95% {
+    opacity: 0.75;
+  }
+}
+@keyframes river {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+@keyframes cheersL {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  80% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes cheersR {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  80% {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+}
+@keyframes glow {
+  0%,
+  100% {
+    background: #fff4e4;
+    box-shadow: 0 0 14px 4px rgb(255 244 228 / 0.75);
+  }
+  50% {
+    background: #f2b632;
+    box-shadow: 0 0 4px 1px rgb(242 182 50 / 0.4);
+  }
+}
+@keyframes type {
+  to {
+    width: var(--w-text);
+  }
+}
+@keyframes caret {
+  50% {
+    border-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section * {
+    animation: none !important;
+  }
+  .type {
+    width: var(--w-text);
+    border-right: 0;
+  }
+  .channel {
+    opacity: 1;
+  }
+}
+
+/* ------------------------- Cụm chữ thương hiệu ------------------------- */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.brandTag {
+  margin-bottom: 0.6cqw;
+  margin-left: 0.4cqw;
+  padding: 0.25cqw 0.8cqw;
+  rotate: -2deg;
+  border-radius: 999px;
+  background: #1a1410;
+  color: #fff4e4;
+  font-family: var(--font-sans);
+  font-size: 0.85cqw;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+.brandLine1 {
+  rotate: -3deg;
+  color: #fff4e4;
+  font-size: 6.2cqw;
+  line-height: 1.12;
+  -webkit-text-stroke: 0.28cqw #1a1410;
+  paint-order: stroke fill;
+  text-shadow: 0.42cqw 0.42cqw 0 #1a1410;
+}
+.brandLine2 {
+  margin-top: 0.2cqw;
+  margin-left: 3.2cqw;
+  padding: 0.15cqw 1.1cqw 0.35cqw;
+  rotate: 2deg;
+  background: #1a1410;
+  color: #e8551e;
+  font-size: 5.2cqw;
+  line-height: 1.12;
+  box-shadow: 0.45cqw 0.45cqw 0 #fff4e4;
+  /* mép dải băng răng cưa nhẹ như băng keo xé */
+  clip-path: polygon(
+    0 4%,
+    3% 0,
+    97% 3%,
+    100% 0,
+    99% 50%,
+    100% 96%,
+    96% 100%,
+    4% 97%,
+    0 100%,
+    1% 50%
+  );
+}
+@media (width < 48rem) {
+  .brandTag {
+    margin-bottom: 1.6cqw;
+    padding: 0.8cqw 2.4cqw;
+    font-size: 2.6cqw;
+  }
+  .brandLine1 {
+    font-size: 14cqw;
+    -webkit-text-stroke: 0.7cqw #1a1410;
+    text-shadow: 1cqw 1cqw 0 #1a1410;
+  }
+  .brandLine2 {
+    margin-left: 8cqw;
+    padding: 0.4cqw 3cqw 1cqw;
+    font-size: 12cqw;
+    box-shadow: 1.1cqw 1.1cqw 0 #fff4e4;
+  }
+}

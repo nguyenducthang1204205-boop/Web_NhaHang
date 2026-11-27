@@ -1,0 +1,41 @@
+{
+  "name": "nha-hang-668",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Monorepo Nhà Hàng 668 Lẩu Gạch Tôm Sông — web (Next.js) + api (Hono) + shared, chạy trên Cloudflare Workers (D1 + R2)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "setup": "npm run build:shared && npm run db:setup",
+    "dev": "npm run build:shared && concurrently -k -n shared,api,web -c gray,magenta,cyan \"npm run dev -w @nha-hang-668/shared\" \"npm run dev -w @nha-hang-668/api\" \"npm run dev -w @nha-hang-668/web\"",
+    "dev:api": "npm run dev -w @nha-hang-668/api",
+    "dev:web": "npm run dev -w @nha-hang-668/web",
+    "build": "npm run build:shared && npm run db:generate && npm run build -w @nha-hang-668/api && npm run build -w @nha-hang-668/web",
+    "build:shared": "npm run build -w @nha-hang-668/shared",
+    "preview:web": "npm run build:shared && npm run preview -w @nha-hang-668/web",
+    "deploy:api": "npm run build:shared && npm run db:generate && npm run deploy -w @nha-hang-668/api",
+    "deploy:web": "npm run build:shared && npm run deploy -w @nha-hang-668/web",
+    "db:generate": "npm run db:generate -w @nha-hang-668/api",
+    "db:migrate": "npm run db:migrate -w @nha-hang-668/api",
+    "db:seed": "npm run db:seed -w @nha-hang-668/api",
+    "db:setup": "npm run db:setup -w @nha-hang-668/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e -w @nha-hang-668/api",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run build:shared && npm run db:generate && npm run typecheck && npm run lint && npm run test && npm run test:e2e && npm run format:check"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "typescript": "^6.0.3"
+  }
+}
