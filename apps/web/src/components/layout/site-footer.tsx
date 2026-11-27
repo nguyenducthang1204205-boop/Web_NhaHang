@@ -99,7 +99,7 @@ export async function SiteFooter() {
       <div className="relative border-t border-rice-50/15">
         <div className="container-page flex flex-col gap-3 py-6 text-sm text-rice-100/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} {siteConfig.name}. Bảo lưu mọi quyền.
+            © {year} {siteConfig.name} — trước đây là {siteConfig.formerName}. Bảo lưu mọi quyền.
           </p>
           <p>Thưởng thức có trách nhiệm · Đã uống rượu bia, không lái xe.</p>
         </div>

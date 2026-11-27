@@ -55,6 +55,11 @@ export const storySections: StorySection[] = [
 
 export const storyFaq: FaqItem[] = [
   {
+    question: "Nhà Hàng 668 có phải là Nhà hàng Luân Béo không?",
+    answer:
+      "Đúng vậy. Nhà Hàng 668 Lẩu Gạch Tôm Sông chính là Nhà hàng Luân Béo trước đây — vẫn do chủ quán Luân Béo trực tiếp quản lý, nay đổi sang tên mới. Khách quen vẫn tìm đến tại Khu ẩm thực Lê Hồng Phong, Phổ Yên, Thái Nguyên.",
+  },
+  {
     question: "Lẩu gạch tôm sông khác gì lẩu tôm thông thường?",
     answer:
       "Lẩu gạch tôm sông dùng phần gạch (trứng và tuỷ) của tôm sông tươi, phi thơm với mỡ hành để tạo nên nước dùng màu vàng son, béo ngậy và ngọt thanh — khác hoàn toàn vị lẩu tôm nấu từ tôm nuôi hay hải sản biển.",

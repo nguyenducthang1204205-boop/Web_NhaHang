@@ -38,6 +38,9 @@ export function restaurantJsonLd(branches: Branch[], contact: ContactInfo) {
     "@context": "https://schema.org",
     "@type": "Restaurant",
     name: siteConfig.name,
+    // Tên khác / tên cũ — Google dùng để nhận ra "Nhà hàng Luân Béo" chính là nhà hàng này.
+    alternateName: [siteConfig.formerName, siteConfig.shortName, "Nhà hàng 668 Luân Béo"],
+    founder: { "@type": "Person", name: siteConfig.ownerName },
     url: siteConfig.url,
     telephone: contact.hotline,
     email: contact.email,

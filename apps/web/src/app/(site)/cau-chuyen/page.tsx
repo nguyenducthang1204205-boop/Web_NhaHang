@@ -11,7 +11,7 @@ import { createMetadata } from "@/lib/seo";
 export const metadata = createMetadata({
   title: "Câu chuyện 668",
   description:
-    "Câu chuyện thương hiệu Nhà Hàng 668 Lẩu Gạch Tôm Sông — từ ký ức nồi lẩu quê bên sông đến nhà hàng được yêu mến tại Khu ẩm thực Lê Hồng Phong, Phổ Yên, Thái Nguyên.",
+    "Câu chuyện thương hiệu Nhà Hàng 668 Lẩu Gạch Tôm Sông (trước đây là Nhà hàng Luân Béo) — từ ký ức nồi lẩu quê bên sông đến nhà hàng được yêu mến tại Khu ẩm thực Lê Hồng Phong, Phổ Yên, Thái Nguyên.",
   path: "/cau-chuyen",
 });
 

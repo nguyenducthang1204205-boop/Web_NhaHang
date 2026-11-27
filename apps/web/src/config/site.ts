@@ -7,8 +7,15 @@ export const siteConfig = {
   name: "Nhà Hàng 668 Lẩu Gạch Tôm Sông",
   shortName: "Nhà Hàng 668",
   tagline: "Tinh hoa lẩu gạch tôm sông Bắc Bộ",
+  /**
+   * Tên cũ trước khi đổi thương hiệu — khai báo để ai tìm "Nhà hàng Luân Béo" trên Google
+   * vẫn ra website này (schema.org alternateName, tiêu đề, mô tả, FAQ).
+   */
+  formerName: "Nhà hàng Luân Béo",
+  /** Chủ nhà hàng (tên thường gọi). */
+  ownerName: "Luân Béo",
   description:
-    "Nhà Hàng 668 — chuyên lẩu gạch tôm sông chuẩn vị Bắc Bộ. Tôm sông tươi mỗi sáng, gạch tôm vàng óng, nước dùng ninh 12 giờ. Không gian sang trọng cho gia đình, bạn bè và tiệc công ty.",
+    "Nhà Hàng 668 (trước đây là Nhà hàng Luân Béo) — chuyên lẩu gạch tôm sông chuẩn vị Bắc Bộ. Tôm sông tươi mỗi sáng, gạch tôm vàng óng, nước dùng ninh 12 giờ. Không gian sang trọng cho gia đình, bạn bè và tiệc công ty.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   locale: "vi_VN",
 

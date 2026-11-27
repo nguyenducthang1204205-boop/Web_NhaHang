@@ -23,7 +23,8 @@ const sans = Be_Vietnam_Pro({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} — ${siteConfig.tagline}`,
+    // Tên cũ nằm ngay trong tiêu đề trang chủ — yếu tố quan trọng nhất để Google ghép 2 tên làm một.
+    default: `${siteConfig.name} (${siteConfig.formerName}) — Phổ Yên, Thái Nguyên`,
     template: `%s | ${siteConfig.shortName}`,
   },
   description: siteConfig.description,
@@ -32,6 +33,10 @@ export const metadata: Metadata = {
     "lẩu gạch tôm",
     "lẩu gạch tôm sông",
     "nhà hàng 668",
+    "nhà hàng Luân Béo",
+    "Luân Béo",
+    "lẩu Luân Béo",
+    "nhà hàng Luân Béo Phổ Yên",
     "lẩu tôm Phổ Yên",
     "nhà hàng Phổ Yên",
     "nhà hàng Thái Nguyên",
