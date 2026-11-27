@@ -78,7 +78,8 @@ export async function SiteFooter() {
             <li className="flex items-start gap-3">
               <MapPin className="mt-1 size-4 shrink-0 text-brand" aria-hidden />
               <span>
-                {siteConfig.location.area}, {siteConfig.location.ward}, {siteConfig.location.city} ·{" "}
+                {siteConfig.location.area}, {siteConfig.location.ward}, {siteConfig.location.town},{" "}
+                {siteConfig.location.city} ·{" "}
                 <Link href="/co-so" className="text-brand underline-offset-4 hover:underline">
                   Xem bản đồ
                 </Link>

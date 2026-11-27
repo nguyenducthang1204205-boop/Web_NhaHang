@@ -9,7 +9,7 @@ import { siteConfig } from "@/config/site";
 export const metadata = createMetadata({
   title: "Địa chỉ",
   description:
-    "Địa chỉ Nhà Hàng 668 Lẩu Gạch Tôm Sông tại Khu ẩm thực Lê Hồng Phong, Phường Phổ Yên, Thái Nguyên: giờ mở cửa, sức chứa, phòng VIP, chỗ đỗ xe và chỉ đường Google Maps.",
+    "Địa chỉ Nhà Hàng 668 Lẩu Gạch Tôm Sông tại Khu ẩm thực Lê Hồng Phong, phường Ba Hàng, TP. Phổ Yên, Thái Nguyên (cạnh Quán Bia Tuấn Hiệp): giờ mở cửa, sức chứa, phòng VIP, chỗ đỗ xe và chỉ đường Google Maps.",
   path: "/co-so",
 });
 
@@ -29,7 +29,7 @@ export default async function BranchesPage() {
             Hẹn nhau ở <em className="text-gradient-gold">668</em>
           </>
         }
-        description={`${siteConfig.location.area}, ${siteConfig.location.ward}, ${siteConfig.location.city}. Sảnh rộng cho nhóm đông, phòng VIP cho tiệc riêng, chỗ đỗ xe thoải mái.`}
+        description={`${siteConfig.location.area}, ${siteConfig.location.ward}, ${siteConfig.location.town}, ${siteConfig.location.city}. Sảnh rộng cho nhóm đông, phòng VIP cho tiệc riêng, chỗ đỗ xe thoải mái.`}
         image={img["page.branches"].src}
         breadcrumbs={[{ label: "Trang chủ", href: "/" }, { label: "Địa chỉ" }]}
       />

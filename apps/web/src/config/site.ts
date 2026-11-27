@@ -22,8 +22,8 @@ export const siteConfig = {
   /** Vị trí nhà hàng — dùng cho copy giao diện & SEO. Địa chỉ từng cơ sở: Trang quản trị → Cơ sở. */
   location: {
     area: "Khu ẩm thực Lê Hồng Phong",
-    ward: "Phường Phổ Yên",
-    town: "Phổ Yên",
+    ward: "Phường Ba Hàng",
+    town: "TP. Phổ Yên",
     city: "Thái Nguyên",
   },
 
