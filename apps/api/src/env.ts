@@ -19,6 +19,10 @@ export interface Bindings {
   WEB_ORIGIN?: string;
   ADMIN_API_KEY?: string;
   NOTIFY_WEBHOOK_URL?: string;
+  /** API key Brevo (brevo.com) — có thì gửi email báo đơn đặt bàn mới cho quán. */
+  BREVO_API_KEY?: string;
+  /** Email người gửi đã xác minh trên Brevo (mặc định: email trong Cài đặt chung). */
+  NOTIFY_EMAIL_FROM?: string;
 }
 
 /**
@@ -45,6 +49,15 @@ export const configSchema = z.object({
     .optional()
     .transform((v) => (v ? v : undefined))
     .pipe(z.url("NOTIFY_WEBHOOK_URL phải là URL hợp lệ").optional()),
+  BREVO_API_KEY: z
+    .string()
+    .optional()
+    .transform((v) => (v?.trim() ? v.trim() : undefined)),
+  NOTIFY_EMAIL_FROM: z
+    .string()
+    .optional()
+    .transform((v) => (v?.trim() ? v.trim() : undefined))
+    .pipe(z.email("NOTIFY_EMAIL_FROM phải là email hợp lệ").optional()),
 });
 
 export type Config = z.output<typeof configSchema>;

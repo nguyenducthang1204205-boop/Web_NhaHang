@@ -12,3 +12,9 @@ ADMIN_API_KEY=
 # (Tuỳ chọn) Webhook nhận thông báo khi có đơn đặt bàn / liên hệ mới
 # (Google Apps Script, Zapier, n8n, Slack, Lark…)
 NOTIFY_WEBHOOK_URL=
+
+# (Tuỳ chọn) Gửi email báo đơn đặt bàn mới tới email trong Trang quản trị → Liên hệ & MXH.
+# API key lấy ở brevo.com → SMTP & API → API Keys. Để trống = không gửi email.
+BREVO_API_KEY=
+# Email người gửi đã xác minh trên Brevo. Để trống = dùng chính email của quán.
+NOTIFY_EMAIL_FROM=

@@ -57,7 +57,13 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
             defaultValue={settings.hotline}
           />
         </Field>
-        <Field id="email" label="Email" required error={err("email")}>
+        <Field
+          id="email"
+          label="Email"
+          required
+          hint="Hiện trên website và nhận email báo mỗi khi có đơn đặt bàn mới."
+          error={err("email")}
+        >
           <Input
             {...fieldA11y("email", err("email"))}
             name="email"

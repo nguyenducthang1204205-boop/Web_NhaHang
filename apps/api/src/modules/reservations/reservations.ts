@@ -21,6 +21,7 @@ import type { PrismaClient, Reservation as ReservationRow } from "../../generate
 import { fieldError, isUniqueViolation, notFound } from "../../lib/errors.js";
 import { paginationQuery } from "../../lib/json.js";
 import { adminOnly, rateLimit } from "../../lib/middleware.js";
+import { emailNewReservation } from "../../lib/email.js";
 import { notify } from "../../lib/notify.js";
 import { readJson, readQuery } from "../../lib/validation.js";
 
@@ -107,7 +108,9 @@ export const reservationRoutes = new Hono<AppEnv>()
     if (violation) throw fieldError(violation.field, violation.message);
 
     const row = await insertWithUniqueCode(prisma, input);
-    notify(c, "reservation.created", toRecord(row));
+    const record = toRecord(row);
+    notify(c, "reservation.created", record);
+    emailNewReservation(c, record);
     return c.json<CreateReservationResponse>({ code: row.code, status: "pending" }, 201);
   })
 

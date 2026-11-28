@@ -40,7 +40,7 @@ function memoryBucket(): R2Bucket {
  * Tạo API sạch cho một file test: SQLite tạm → chạy ĐÚNG các file migration D1 + seed.sql
  * (giống hệt thứ được đẩy lên Cloudflare), Prisma client Node, R2 giả lập.
  */
-export function createTestApi() {
+export function createTestApi(overrides: Partial<Bindings> = {}) {
   const dir = mkdtempSync(join(tmpdir(), "668-e2e-"));
   const file = join(dir, "e2e.db");
   const db = new Database(file);
@@ -61,6 +61,7 @@ export function createTestApi() {
     WEB_ORIGIN: "http://localhost:3000",
     ADMIN_API_KEY: E2E_ADMIN_API_KEY,
     NOTIFY_WEBHOOK_URL: "",
+    ...overrides,
   };
   const app = createApp({ getPrisma: () => prisma });
 
