@@ -199,13 +199,15 @@ kiểu domain (`MenuItem`, `Branch`…), hợp đồng API (`ApiErrorBody`, `Men
 
 Chủ nhà hàng tự cập nhật website, không cần sửa code:
 
-| Mục                | Làm được gì                                                                                           |
-| ------------------ | ----------------------------------------------------------------------------------------------------- |
-| **Thực đơn**       | Thêm / sửa / xoá món, tải ảnh, giá, nhãn (Signature, Bán chạy…), ẩn khi hết món, chọn món nổi bật     |
-| **Ưu đãi**         | Thêm / sửa / xoá chương trình sale, ngày bắt đầu – kết thúc, điều kiện, ẩn/hiện                       |
-| **Cơ sở & bản đồ** | Địa chỉ, SĐT, giờ mở cửa, tiện ích, ảnh; **ghim Google Maps** (dán link / toạ độ / vị trí hiện tại)   |
-| **Liên hệ & MXH**  | Hotline, email, Zalo, Facebook, Instagram, TikTok, YouTube, giờ mở cửa — đổi một lần, cả web cập nhật |
-| **Hình ảnh**       | Thay ảnh hero, ảnh đầu trang, ảnh câu chuyện… (để trống = dùng ảnh mẫu)                               |
+| Mục                | Làm được gì                                                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **Tổng quan**      | Lượt xem trang, số khách, số đơn, **tỉ lệ chuyển đổi** (7/30 ngày); phễu đặt bàn; khách đến từ Google/Facebook/Zalo… |
+| **Đơn đặt bàn**    | Xem, tìm, lọc đơn; Xác nhận / Khách đã đến / Huỷ; gọi khách 1 chạm; tải file Excel                                   |
+| **Thực đơn**       | Thêm / sửa / xoá món, tải ảnh, giá, nhãn (Signature, Bán chạy…), ẩn khi hết món, chọn món nổi bật                    |
+| **Ưu đãi**         | Thêm / sửa / xoá chương trình sale, ngày bắt đầu – kết thúc, điều kiện, ẩn/hiện                                      |
+| **Cơ sở & bản đồ** | Địa chỉ, SĐT, giờ mở cửa, tiện ích, ảnh; **ghim Google Maps** (dán link / toạ độ / vị trí hiện tại)                  |
+| **Liên hệ & MXH**  | Hotline, email, Zalo, Facebook, Instagram, TikTok, YouTube, giờ mở cửa — đổi một lần, cả web cập nhật                |
+| **Hình ảnh**       | Thay ảnh hero, ảnh đầu trang, ảnh câu chuyện… (để trống = dùng ảnh mẫu)                                              |
 
 Lưu xong là website cập nhật ngay.
 
@@ -213,6 +215,7 @@ Lưu xong là website cập nhật ngay.
 - Đăng nhập bằng mật khẩu → cookie httpOnly 8 giờ. Chống dò mật khẩu: tối đa 5 lần/phút/IP (Rate Limiting
   của Cloudflare). Đổi mật khẩu = đăng xuất mọi phiên.
 - API key chỉ nằm ở server Next.js, không bao giờ gửi xuống trình duyệt.
+- Thống kê truy cập: website tự đếm (không cookie, không lưu IP — chỉ mã băm đổi theo ngày), lưu bảng `AnalyticsEvent` trong D1. Gắn `?utm_source=facebook` / `zalo` vào link khi đăng bài để đo nguồn chính xác.
 - Ảnh tải lên lưu trong R2 bucket `nha-hang-668-uploads`. Xoá món/ưu đãi không xoá file ảnh cũ.
 - Cơ sở đã có đơn đặt bàn không xoá được (để giữ lịch sử) — hãy tắt “Hiển thị trên website”.
 - `db:seed` chỉ nạp món/cơ sở/ưu đãi mẫu khi bảng còn trống → không ghi đè dữ liệu đã sửa ở trang quản trị.
