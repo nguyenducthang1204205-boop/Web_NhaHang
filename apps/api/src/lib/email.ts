@@ -1,4 +1,9 @@
-import { defaultSiteSettings, type ReservationRecord } from "@nha-hang-668/shared";
+import {
+  defaultSiteSettings,
+  formatPhone,
+  zaloLink,
+  type ReservationRecord,
+} from "@nha-hang-668/shared";
 import type { Context } from "hono";
 
 import type { AppEnv } from "../env.js";
@@ -15,9 +20,6 @@ export const escapeHtml = (s: string) =>
 /** "2026-11-30" → "30/11/2026" */
 const viDate = (iso: string) => iso.split("-").reverse().join("/");
 
-/** "0912345678" → "0912 345 678" */
-const viPhone = (p: string) => p.replace(/^(\d{4})(\d{3})(\d+)$/, "$1 $2 $3");
-
 export interface ReservationEmail {
   subject: string;
   html: string;
@@ -30,7 +32,7 @@ export function buildReservationEmail(r: ReservationRecord, adminUrl: string): R
   const rows: Array<[string, string]> = [
     ["Mã đơn", r.code],
     ["Khách", r.name],
-    ["Số điện thoại", viPhone(r.phone)],
+    ["Số điện thoại", formatPhone(r.phone)],
     ["Số khách", `${r.guests} người`],
     ["Thời gian", when],
     ["Cơ sở", r.branchName],
@@ -57,9 +59,11 @@ export function buildReservationEmail(r: ReservationRecord, adminUrl: string): R
           .join("\n        ")}
       </table>
       <p style="margin:20px 0 0">
-        <a href="tel:${escapeHtml(r.phone)}" style="display:inline-block;background:#b83f10;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px;margin:0 8px 8px 0">Gọi khách ${escapeHtml(viPhone(r.phone))}</a>
+        <a href="tel:${escapeHtml(r.phone)}" style="display:inline-block;background:#b83f10;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px;margin:0 8px 8px 0">Gọi khách ${escapeHtml(formatPhone(r.phone))}</a>
+        <a href="${escapeHtml(zaloLink(r.phone))}" style="display:inline-block;background:#0068ff;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px;margin:0 8px 8px 0">Nhắn Zalo</a>
         <a href="${escapeHtml(adminUrl)}" style="display:inline-block;background:#1a1410;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px;margin:0 0 8px">Xác nhận đơn</a>
       </p>
+      <p style="margin:4px 0 0;font-size:12px;color:#5a4a3c">Nút “Gọi khách” chỉ bấm được khi mở email trên điện thoại. Trên máy tính: bấm “Nhắn Zalo” hoặc gọi số ${escapeHtml(formatPhone(r.phone))}.</p>
     </div>
   </div>
   <p style="margin:16px 0 0;font-size:12px;color:#5a4a3c;text-align:center">Email tự động từ website. Đổi email nhận thông báo tại Trang quản trị → Liên hệ &amp; MXH.</p>
@@ -71,6 +75,7 @@ export function buildReservationEmail(r: ReservationRecord, adminUrl: string): R
     "",
     ...rows.map(([k, v]) => `${k}: ${v}`),
     "",
+    `Nhắn Zalo: ${zaloLink(r.phone)}`,
     `Xác nhận đơn: ${adminUrl}`,
   ].join("\n");
 

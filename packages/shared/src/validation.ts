@@ -13,6 +13,17 @@ export const vnPhone = z
   .transform((v) => v.replace(/[\s.-]/g, ""))
   .pipe(z.string().regex(VN_PHONE, "Số điện thoại chưa đúng định dạng"));
 
+/** "+84987178578" / "84987178578" / "0987178578" → "0987178578" (dạng quen thuộc, dùng cho Zalo). */
+export const toLocalPhone = (phone: string) =>
+  phone.replace(/[\s.-]/g, "").replace(/^(?:\+84|84)(?=\d{9,10}$)/, "0");
+
+/** "0987178578" → "0987 178 578" (dễ đọc, dễ gọi tay). */
+export const formatPhone = (phone: string) =>
+  toLocalPhone(phone).replace(/^(\d{4})(\d{3})(\d+)$/, "$1 $2 $3");
+
+/** Link mở khung chat Zalo với số điện thoại (chạy cả Zalo PC lẫn điện thoại). */
+export const zaloLink = (phone: string) => `https://zalo.me/${toLocalPhone(phone)}`;
+
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
 
 /** Chuyển danh sách issue (Zod / Standard Schema) thành map { field: message } — lỗi đầu tiên mỗi trường. */

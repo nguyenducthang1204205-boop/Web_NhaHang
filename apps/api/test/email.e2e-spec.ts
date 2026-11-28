@@ -81,6 +81,7 @@ describe("Email báo đơn đặt bàn mới (e2e)", () => {
     const html = String(mail.body.htmlContent);
     expect(html).toContain("Khách &lt;b&gt;Hai&lt;/b&gt;"); // không chèn được HTML
     expect(html).toContain("tel:0912345678");
+    expect(html).toContain("https://zalo.me/0912345678");
     expect(html).toContain("https://web.example.vn/admin/dat-ban?trangthai=pending");
   });
 
@@ -115,6 +116,7 @@ describe("buildReservationEmail", () => {
     );
     expect(mail.subject).toBe("Đơn đặt bàn mới 668-ABCDEF — 4 khách, 18:30 ngày 30/11/2026");
     expect(mail.text).toContain("Số điện thoại: 0912 345 678");
+    expect(mail.text).toContain("Nhắn Zalo: https://zalo.me/0912345678");
     expect(mail.text).not.toContain("Ghi chú");
   });
 });

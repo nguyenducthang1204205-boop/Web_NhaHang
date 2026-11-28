@@ -1,5 +1,7 @@
 import {
+  formatPhone,
   trafficSourceLabels,
+  zaloLink,
   type AdminBranch,
   type Paginated,
   type ReservationRecord,
@@ -256,13 +258,25 @@ export default async function AdminReservationsPage({
                       </td>
                       <td className="px-3 py-4">
                         <span className="block font-semibold">{r.name}</span>
-                        <a
-                          href={`tel:${r.phone}`}
-                          className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-                        >
-                          <Phone className="size-3.5" aria-hidden />
-                          {r.phone.replace(/^(\d{4})(\d{3})(\d+)$/, "$1 $2 $3")}
-                        </a>
+                        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <a
+                            href={`tel:${r.phone}`}
+                            title="Gọi khách (trên điện thoại)"
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                          >
+                            <Phone className="size-3.5" aria-hidden />
+                            {formatPhone(r.phone)}
+                          </a>
+                          <a
+                            href={zaloLink(r.phone)}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`Nhắn Zalo cho ${r.name}`}
+                            className="rounded-md bg-[#0068ff] px-2 py-0.5 text-xs font-bold text-white hover:bg-[#0052cc]"
+                          >
+                            Zalo
+                          </a>
+                        </span>
                         <span className="mt-1 block font-mono text-xs text-muted">
                           {r.code} · gửi {formatTimeVn(r.createdAt)}
                           {source ? ` · từ ${source}` : ""}
