@@ -1,3 +1,4 @@
+import type { ReservationSummary } from "@nha-hang-668/shared";
 import { ExternalLink, LogOut } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,6 +6,7 @@ import Link from "next/link";
 import { LogoMark } from "@/components/ui/logo";
 import { logoutAction } from "@/features/admin/actions";
 import { AdminNav } from "@/features/admin/admin-nav";
+import { adminApi } from "@/lib/admin/api";
 import { requireAdmin } from "@/lib/admin/session";
 
 export const metadata: Metadata = {
@@ -29,6 +31,9 @@ function LogoutButton() {
 /** Khung trang quản trị — mọi trang con đều yêu cầu đăng nhập. */
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
+  // Số đơn chờ xác nhận cạnh mục "Đơn đặt bàn" (lỗi API thì chỉ ẩn con số).
+  const summary = await adminApi.get<ReservationSummary>("/admin/reservations/summary");
+  const badges = { "/admin/dat-ban": summary.ok ? summary.data.pending : 0 };
 
   return (
     <div className="min-h-dvh bg-surface-raised lg:grid lg:grid-cols-[16rem_1fr]">
@@ -40,7 +45,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
             <span className="block text-xs text-muted">Trang quản trị</span>
           </span>
         </Link>
-        <AdminNav orientation="vertical" />
+        <AdminNav orientation="vertical" badges={badges} />
         <div className="mt-auto flex flex-col gap-1 border-t border-border pt-4">
           <a
             href="/"
@@ -82,7 +87,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
             </form>
           </div>
         </div>
-        <AdminNav orientation="horizontal" />
+        <AdminNav orientation="horizontal" badges={badges} />
       </header>
 
       <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">

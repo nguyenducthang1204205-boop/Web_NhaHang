@@ -14,6 +14,7 @@ export interface Bindings {
   /** Rate limiting binding (tuỳ chọn — thiếu thì bỏ qua giới hạn). */
   RESERVATION_LIMITER?: RateLimit;
   CONTACT_LIMITER?: RateLimit;
+  EVENTS_LIMITER?: RateLimit;
 
   WEB_ORIGIN?: string;
   ADMIN_API_KEY?: string;

@@ -1,3 +1,4 @@
+import { PageTracker } from "@/components/analytics/page-tracker";
 import { FloatingActions } from "@/components/layout/floating-actions";
 import { MobileActionBar } from "@/components/layout/mobile-action-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -33,6 +34,7 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
         <FloatingActions />
       </ReservationProvider>
       <JsonLd data={restaurantJsonLd(branches, contact)} />
+      <PageTracker />
     </ContactProvider>
   );
 }

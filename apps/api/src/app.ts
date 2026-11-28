@@ -7,6 +7,7 @@ import { parseConfig, type AppEnv, type Bindings } from "./env.js";
 import type { PrismaClient } from "./generated/prisma/client.js";
 import { handleError, handleNotFound } from "./lib/errors.js";
 import { ADMIN_API_KEY_HEADER } from "./lib/middleware.js";
+import { analyticsRoutes } from "./modules/analytics.js";
 import { branchRoutes } from "./modules/branches.js";
 import { contactRoutes } from "./modules/contacts.js";
 import { contentRoutes } from "./modules/content.js";
@@ -58,6 +59,7 @@ export function createApp({ getPrisma }: AppDeps) {
     .route("/", reservationRoutes)
     .route("/", contactRoutes)
     .route("/", uploadRoutes)
+    .route("/", analyticsRoutes)
     .route("/", healthRoutes);
   app.route(API_PREFIX, api);
 

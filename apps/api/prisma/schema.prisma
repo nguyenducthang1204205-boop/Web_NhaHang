@@ -170,6 +170,8 @@ model Reservation {
   phone     String
   promotion String   @default("")
   note      String   @default("")
+  /// Kênh khách đến website trước khi đặt: google | facebook | zalo | direct | other ("" = không rõ)
+  source    String   @default("")
   /// pending | confirmed | cancelled | completed
   status    String   @default("pending")
   createdAt DateTime @default(now())
@@ -177,6 +179,26 @@ model Reservation {
 
   @@index([branchId, date])
   @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+/// ---------------------------------------------------------------- Thống kê truy cập
+/// Một dòng = một lượt xem trang / một lần mở form đặt bàn. KHÔNG lưu IP hay cookie:
+/// `visitor` là mã băm (IP + trình duyệt + muối đổi theo ngày) → chỉ đếm được "số người khác
+/// nhau trong một ngày", không truy ngược được ra ai.
+model AnalyticsEvent {
+  id        Int      @id @default(autoincrement())
+  /// YYYY-MM-DD theo giờ Việt Nam
+  day       String
+  visitor   String
+  /// pageview | form_open
+  type      String
+  path      String
+  /// google | facebook | zalo | direct | other
+  source    String
+  createdAt DateTime @default(now())
+
+  @@index([day, type])
 }
 
 model ContactMessage {

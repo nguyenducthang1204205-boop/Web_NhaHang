@@ -33,7 +33,7 @@ export const clientIp = (header: (name: string) => string | undefined) =>
  * Chống spam bằng Rate Limiting binding của Cloudflare (đếm chung cho mọi máy chủ,
  * khác với bộ đếm trong RAM). Binding chưa khai báo → bỏ qua.
  */
-export const rateLimit = (binding: "RESERVATION_LIMITER" | "CONTACT_LIMITER") =>
+export const rateLimit = (binding: "RESERVATION_LIMITER" | "CONTACT_LIMITER" | "EVENTS_LIMITER") =>
   createMiddleware<AppEnv>(async (c, next) => {
     const limiter = (c.env as Bindings | undefined)?.[binding];
     if (limiter) {

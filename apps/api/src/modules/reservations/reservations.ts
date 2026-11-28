@@ -1,6 +1,8 @@
 import { randomInt } from "node:crypto";
 
 import {
+  addDaysToISODate,
+  nowInVietnam,
   reservationSchema,
   reservationStatuses,
   reservationStatusUpdateSchema,
@@ -9,6 +11,7 @@ import {
   type ReservationPayload,
   type ReservationRecord,
   type ReservationStatus,
+  type ReservationSummary,
 } from "@nha-hang-668/shared";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -29,9 +32,9 @@ const generateCode = () =>
   `668-${Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("")}`;
 
 type RowWithBranch = ReservationRow & { branch: { name: string } };
-const withBranch = { branch: { select: { name: true } } } as const;
+export const withBranch = { branch: { select: { name: true } } } as const;
 
-const toRecord = (row: RowWithBranch): ReservationRecord => ({
+export const toRecord = (row: RowWithBranch): ReservationRecord => ({
   id: row.id,
   code: row.code,
   branchId: row.branchId,
@@ -43,6 +46,7 @@ const toRecord = (row: RowWithBranch): ReservationRecord => ({
   phone: row.phone,
   promotion: row.promotion,
   note: row.note,
+  source: row.source,
   status: (reservationStatuses as readonly string[]).includes(row.status)
     ? (row.status as ReservationStatus)
     : "pending",
@@ -58,7 +62,7 @@ async function insertWithUniqueCode(
 ): Promise<RowWithBranch> {
   try {
     return await prisma.reservation.create({
-      data: { ...input, code: generateCode() },
+      data: { ...input, source: input.source ?? "", code: generateCode() },
       include: withBranch,
     });
   } catch (error) {
@@ -76,6 +80,8 @@ const listQuerySchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
   branchId: z.string().optional(),
+  /** Tìm theo tên, số điện thoại hoặc mã đơn */
+  q: z.string().trim().max(80).optional(),
   page: z.coerce.number().int().min(1).default(paginationQuery.page),
   pageSize: z.coerce
     .number()
@@ -107,19 +113,68 @@ export const reservationRoutes = new Hono<AppEnv>()
 
   /* ------------------------------- Quản trị ------------------------------- */
 
+  /** [Quản trị] Số đơn theo trạng thái + đơn hôm nay + đơn 7 ngày gần nhất. */
+  .get("/admin/reservations/summary", adminOnly, async (c) => {
+    const prisma = c.var.prisma;
+    const today = nowInVietnam().date;
+    const weekStart = new Date(`${addDaysToISODate(today, -6)}T00:00:00+07:00`);
+    const [byStatus, todayRows, week] = await Promise.all([
+      prisma.reservation.groupBy({ by: ["status"], _count: { _all: true } }),
+      prisma.reservation.findMany({
+        where: { date: today, status: { not: "cancelled" } },
+        select: { guests: true, status: true },
+      }),
+      prisma.reservation.findMany({
+        where: { createdAt: { gte: weekStart } },
+        select: { status: true },
+      }),
+    ]);
+    const count = (s: ReservationStatus) => byStatus.find((r) => r.status === s)?._count._all ?? 0;
+    const summary: ReservationSummary = {
+      pending: count("pending"),
+      confirmed: count("confirmed"),
+      completed: count("completed"),
+      cancelled: count("cancelled"),
+      total: byStatus.reduce((a, r) => a + r._count._all, 0),
+      todayBookings: todayRows.length,
+      todayConfirmedGuests: todayRows
+        .filter((r) => r.status === "confirmed" || r.status === "completed")
+        .reduce((a, r) => a + r.guests, 0),
+      weekBookings: week.length,
+      weekCompleted: week.filter((r) => r.status === "completed").length,
+      weekCancelled: week.filter((r) => r.status === "cancelled").length,
+    };
+    return c.json(summary);
+  })
+
   .get("/reservations", adminOnly, async (c) => {
     const query = readQuery(c, listQuerySchema);
     const prisma = c.var.prisma;
+    const q = query.q;
+    const digits = q?.replace(/\D/g, "") ?? "";
     const where = {
       ...(query.status ? { status: query.status } : {}),
       ...(query.date ? { date: query.date } : {}),
       ...(query.branchId ? { branchId: query.branchId } : {}),
+      ...(q
+        ? {
+            OR: [
+              { name: { contains: q } },
+              { code: { contains: q.toUpperCase() } },
+              ...(digits.length >= 3 ? [{ phone: { contains: digits } }] : []),
+            ],
+          }
+        : {}),
     };
+    // Đơn sắp tới (chờ / đã xác nhận): ngày gần nhất trước. Còn lại: mới nhất trước.
+    const upcoming = query.status === "pending" || query.status === "confirmed";
     const [rows, total] = await prisma.$transaction([
       prisma.reservation.findMany({
         where,
         include: withBranch,
-        orderBy: [{ date: "asc" }, { time: "asc" }],
+        orderBy: upcoming
+          ? [{ date: "asc" }, { time: "asc" }]
+          : [{ date: "desc" }, { time: "desc" }],
         skip: (query.page - 1) * query.pageSize,
         take: query.pageSize,
       }),

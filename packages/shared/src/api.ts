@@ -47,6 +47,8 @@ export interface ReservationRecord {
   phone: string;
   promotion: string;
   note: string;
+  /** Kênh khách đến website ("" = không rõ — đơn trước khi có thống kê) */
+  source: string;
   status: ReservationStatus;
   createdAt: string;
   updatedAt: string;

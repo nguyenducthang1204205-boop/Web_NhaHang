@@ -335,3 +335,30 @@ export async function saveSiteImageAction(
       : "Đã bỏ ảnh đã thay — website quay về ảnh mẫu.",
   };
 }
+
+/* ------------------------------ Đơn đặt bàn ------------------------------ */
+
+const reservationStatusLabels: Record<string, string> = {
+  pending: "Đã mở lại đơn.",
+  confirmed: "Đã xác nhận đơn.",
+  completed: "Đã ghi nhận khách đến ăn.",
+  cancelled: "Đã huỷ đơn.",
+};
+
+/** Xác nhận / Khách đã đến / Huỷ / Mở lại — ngay trên danh sách đơn. */
+export async function updateReservationStatusAction(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const status = str(fd, "status");
+  if (!(status in reservationStatusLabels))
+    return { status: "error", message: "Thao tác không hợp lệ." };
+  const result = await adminApi.patch(
+    `/reservations/${encodeURIComponent(str(fd, "code"))}/status`,
+    { status },
+  );
+  if (!result.ok) return failed(result);
+  revalidatePath("/admin", "layout");
+  return { status: "success", message: reservationStatusLabels[status] ?? "Đã cập nhật." };
+}

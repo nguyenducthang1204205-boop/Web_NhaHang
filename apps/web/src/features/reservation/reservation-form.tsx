@@ -18,6 +18,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Field, fieldA11y, Input, Select, Textarea } from "@/components/ui/field";
+import { getTrafficSource, trackEvent } from "@/lib/analytics";
 import { apiPost } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { formDataToObject } from "@/lib/form";
@@ -116,6 +117,11 @@ export function ReservationForm({
     onProgress?.({ percent, dirty });
   }, [onProgress, percent, dirty]);
 
+  // Thống kê: form chỉ được tạo khi khách mở hộp thoại đặt bàn → bước "Mở form" của phễu.
+  useEffect(() => {
+    trackEvent("form_open");
+  }, []);
+
   const { minGuests, maxGuests } = reservationRules;
   const todayAvailable = availableSlots(today, now).length > 0;
   const daysToSaturday = (6 - now.getDay() + 7) % 7;
@@ -149,7 +155,10 @@ export function ReservationForm({
     }
 
     setStatus({ kind: "submitting" });
-    const result = await apiPost<CreateReservationResponse>("/reservations", parsed.data);
+    const result = await apiPost<CreateReservationResponse>("/reservations", {
+      ...parsed.data,
+      source: getTrafficSource(),
+    });
 
     if (!result.ok) {
       if (result.errors) setErrors(result.errors as FieldErrors<ReservationInput>);

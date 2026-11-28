@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { trafficSources } from "./analytics.js";
 import { vnPhone } from "./validation.js";
 
 /* ------------------------------ Quy tắc nghiệp vụ ------------------------------ */
@@ -110,6 +111,8 @@ export const reservationSchema = z.object({
   phone: vnPhone,
   promotion: z.string().trim().max(160).optional().default(""),
   note: z.string().trim().max(1000, "Ghi chú tối đa 1000 ký tự").optional().default(""),
+  /** Kênh khách đến website (website tự điền, khách không thấy). Sai giá trị → bỏ qua. */
+  source: z.enum(trafficSources).optional().catch(undefined),
 });
 
 export type ReservationInput = z.input<typeof reservationSchema>;

@@ -1,7 +1,7 @@
 import { API_PREFIX, type ApiErrorBody } from "@nha-hang-668/shared";
 
 /** URL API công khai — trình duyệt gọi trực tiếp (API đã bật CORS cho domain web). */
-const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+export const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export type ApiResult<T> =
   | { ok: true; data: T }

@@ -1,6 +1,14 @@
 "use client";
 
-import { Images, LayoutDashboard, MapPin, Settings, Tag, UtensilsCrossed } from "lucide-react";
+import {
+  CalendarCheck,
+  Images,
+  LayoutDashboard,
+  MapPin,
+  Settings,
+  Tag,
+  UtensilsCrossed,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -8,6 +16,7 @@ import { cn } from "@/lib/cn";
 
 export const adminNav = [
   { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, exact: true },
+  { href: "/admin/dat-ban", label: "Đơn đặt bàn", icon: CalendarCheck },
   { href: "/admin/mon-an", label: "Thực đơn", icon: UtensilsCrossed },
   { href: "/admin/uu-dai", label: "Ưu đãi", icon: Tag },
   { href: "/admin/co-so", label: "Cơ sở & bản đồ", icon: MapPin },
@@ -15,7 +24,14 @@ export const adminNav = [
   { href: "/admin/cai-dat", label: "Liên hệ & MXH", icon: Settings },
 ];
 
-export function AdminNav({ orientation }: { orientation: "vertical" | "horizontal" }) {
+export function AdminNav({
+  orientation,
+  badges = {},
+}: {
+  orientation: "vertical" | "horizontal";
+  /** Số hiện cạnh mục menu, ví dụ { "/admin/dat-ban": 3 } (đơn chờ xác nhận). */
+  badges?: Record<string, number>;
+}) {
   const pathname = usePathname();
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
@@ -44,7 +60,18 @@ export function AdminNav({ orientation }: { orientation: "vertical" | "horizonta
                 )}
               >
                 <Icon className="size-4" aria-hidden />
-                {label}
+                <span className="flex-1">{label}</span>
+                {badges[href] ? (
+                  <span
+                    className={cn(
+                      "grid h-6 min-w-6 place-items-center rounded-full px-2 text-xs font-bold",
+                      active ? "bg-surface text-primary" : "bg-brand text-on-brand",
+                    )}
+                    aria-label={`${badges[href]} đơn chờ xác nhận`}
+                  >
+                    {badges[href]}
+                  </span>
+                ) : null}
               </Link>
             </li>
           );
