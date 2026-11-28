@@ -9,6 +9,7 @@ import { handleError, handleNotFound } from "./lib/errors.js";
 import { ADMIN_API_KEY_HEADER } from "./lib/middleware.js";
 import { analyticsRoutes } from "./modules/analytics.js";
 import { branchRoutes } from "./modules/branches.js";
+import { callRoutes } from "./modules/call.js";
 import { contactRoutes } from "./modules/contacts.js";
 import { contentRoutes } from "./modules/content.js";
 import { healthRoutes } from "./modules/health.js";
@@ -37,6 +38,8 @@ export function createApp({ getPrisma }: AppDeps) {
 
   /* Ảnh tải lên: /uploads/<tên-file> — header riêng (cho phép web nhúng ảnh từ domain khác). */
   app.route("/", mediaRoutes);
+  /* Trang gọi điện cho nút "Gọi khách" trong email: /goi/<số>. */
+  app.route("/", callRoutes);
 
   /* Mọi endpoint nằm dưới /api/v1/... — đổi API không tương thích thì thêm v2, client cũ vẫn chạy. */
   const api = new Hono<AppEnv>();

@@ -1,6 +1,7 @@
 import {
   defaultSiteSettings,
   formatPhone,
+  toLocalPhone,
   zaloLink,
   type ReservationRecord,
 } from "@nha-hang-668/shared";
@@ -27,7 +28,13 @@ export interface ReservationEmail {
 }
 
 /** Nội dung email báo đơn mới — tách riêng để test. */
-export function buildReservationEmail(r: ReservationRecord, adminUrl: string): ReservationEmail {
+export function buildReservationEmail(
+  r: ReservationRecord,
+  links: { admin: string; /** Gốc URL của API, ví dụ https://api…workers.dev */ api: string },
+): ReservationEmail {
+  const adminUrl = links.admin;
+  // Ứng dụng Gmail chặn link tel: → trỏ về trang /goi/<số> của API (link https), trang đó mở màn hình gọi.
+  const callUrl = `${links.api}/goi/${toLocalPhone(r.phone)}`;
   const when = `${r.time} ngày ${viDate(r.date)}`;
   const rows: Array<[string, string]> = [
     ["Mã đơn", r.code],
@@ -59,11 +66,11 @@ export function buildReservationEmail(r: ReservationRecord, adminUrl: string): R
           .join("\n        ")}
       </table>
       <p style="margin:20px 0 0">
-        <a href="tel:${escapeHtml(r.phone)}" style="display:inline-block;background:#b83f10;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px;margin:0 8px 8px 0">Gọi khách ${escapeHtml(formatPhone(r.phone))}</a>
+        <a href="${escapeHtml(callUrl)}" style="display:inline-block;background:#b83f10;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px;margin:0 8px 8px 0">Gọi khách ${escapeHtml(formatPhone(r.phone))}</a>
         <a href="${escapeHtml(zaloLink(r.phone))}" style="display:inline-block;background:#0068ff;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px;margin:0 8px 8px 0">Nhắn Zalo</a>
         <a href="${escapeHtml(adminUrl)}" style="display:inline-block;background:#1a1410;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px;margin:0 0 8px">Xác nhận đơn</a>
       </p>
-      <p style="margin:4px 0 0;font-size:12px;color:#5a4a3c">Nút “Gọi khách” chỉ bấm được khi mở email trên điện thoại. Trên máy tính: bấm “Nhắn Zalo” hoặc gọi số ${escapeHtml(formatPhone(r.phone))}.</p>
+      <p style="margin:4px 0 0;font-size:12px;color:#5a4a3c">Trên máy tính: bấm “Nhắn Zalo” hoặc gọi số ${escapeHtml(formatPhone(r.phone))} bằng điện thoại.</p>
     </div>
   </div>
   <p style="margin:16px 0 0;font-size:12px;color:#5a4a3c;text-align:center">Email tự động từ website. Đổi email nhận thông báo tại Trang quản trị → Liên hệ &amp; MXH.</p>
@@ -75,6 +82,7 @@ export function buildReservationEmail(r: ReservationRecord, adminUrl: string): R
     "",
     ...rows.map(([k, v]) => `${k}: ${v}`),
     "",
+    `Gọi khách: ${callUrl}`,
     `Nhắn Zalo: ${zaloLink(r.phone)}`,
     `Xác nhận đơn: ${adminUrl}`,
   ].join("\n");
@@ -95,6 +103,7 @@ export function emailNewReservation(c: Context<AppEnv>, record: ReservationRecor
   const { BREVO_API_KEY: apiKey, NOTIFY_EMAIL_FROM: from, WEB_ORIGIN } = c.var.config;
   if (!apiKey) return;
   const prisma = c.var.prisma;
+  const apiOrigin = new URL(c.req.url).origin;
 
   const task = (async () => {
     const settings = await prisma.siteSetting.findUnique({ where: { id: 1 } });
@@ -104,7 +113,7 @@ export function emailNewReservation(c: Context<AppEnv>, record: ReservationRecor
       return;
     }
     const adminUrl = `${WEB_ORIGIN[0] ?? ""}/admin/dat-ban?trangthai=pending`;
-    const mail = buildReservationEmail(record, adminUrl);
+    const mail = buildReservationEmail(record, { admin: adminUrl, api: apiOrigin });
     const res = await fetch(BREVO_URL, {
       method: "POST",
       headers: {

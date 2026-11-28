@@ -80,7 +80,8 @@ describe("Email báo đơn đặt bàn mới (e2e)", () => {
     expect(mail.body.subject).toContain("6 khách");
     const html = String(mail.body.htmlContent);
     expect(html).toContain("Khách &lt;b&gt;Hai&lt;/b&gt;"); // không chèn được HTML
-    expect(html).toContain("tel:0912345678");
+    expect(html).toContain("http://localhost/goi/0912345678");
+    expect(html).not.toContain("tel:");
     expect(html).toContain("https://zalo.me/0912345678");
     expect(html).toContain("https://web.example.vn/admin/dat-ban?trangthai=pending");
   });
@@ -89,6 +90,29 @@ describe("Email báo đơn đặt bàn mới (e2e)", () => {
     globalThis.fetch = (async () => new Response("bad key", { status: 401 })) as typeof fetch;
     expect((await book("Khách Ba")).status).toBe(201);
     await flush();
+  });
+});
+
+describe("Trang gọi điện /goi/:số", () => {
+  let api: ReturnType<typeof createTestApi>;
+  beforeAll(() => {
+    api = createTestApi();
+  });
+  afterAll(async () => {
+    await api?.close();
+  });
+
+  it("số hợp lệ → trang có nút gọi tel:", async () => {
+    const res = await api.call("GET", "/goi/+84987178578");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/html");
+    expect(res.body).toContain('href="tel:0987178578"');
+    expect(res.body).toContain("0987 178 578");
+  });
+
+  it("không phải số điện thoại → 404", async () => {
+    expect((await api.call("GET", "/goi/javascript:alert(1)")).status).toBe(404);
+    expect((await api.call("GET", "/goi/123")).status).toBe(404);
   });
 });
 
@@ -112,11 +136,12 @@ describe("buildReservationEmail", () => {
         createdAt: "2026-11-28T10:00:00.000Z",
         updatedAt: "2026-11-28T10:00:00.000Z",
       },
-      "https://x/admin",
+      { admin: "https://x/admin", api: "https://api.x" },
     );
     expect(mail.subject).toBe("Đơn đặt bàn mới 668-ABCDEF — 4 khách, 18:30 ngày 30/11/2026");
     expect(mail.text).toContain("Số điện thoại: 0912 345 678");
     expect(mail.text).toContain("Nhắn Zalo: https://zalo.me/0912345678");
     expect(mail.text).not.toContain("Ghi chú");
+    expect(mail.text).toContain("Gọi khách: https://api.x/goi/0912345678");
   });
 });
